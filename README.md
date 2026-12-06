@@ -55,7 +55,7 @@ no script, event handler, external link or entity.
 ## Enrolment
 
 The plugin turns off self and guest enrolment on every course it imports. Who is enrolled is left to Moodle
-(its own cohort, manual or LDAP enrolment, configured on the site); the plugin does not read any directory.
+(its own cohort, manual or other enrolment, configured on the site); the plugin does not read any directory.
 
 ## Format v3 (0.3.0: a training with media and resources)
 

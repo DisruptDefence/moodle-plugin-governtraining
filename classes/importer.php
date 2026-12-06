@@ -122,7 +122,7 @@ class importer {
 
     /**
      * Turns off self and guest enrolment on the course: who gets in is the site's decision (for example
-     * Moodle's own cohort or LDAP enrolment), not the package's.
+     * Moodle's own enrolment methods), not the package's.
      *
      * @param \stdClass $course
      */

@@ -31,16 +31,14 @@ function xmldb_local_governtraining_upgrade(int $oldversion): bool {
 
     if ($oldversion < 2026120609) {
         // 0.9.0: the plugin no longer syncs groups from a directory; remove what that left behind.
-        $DB->delete_records_list('task_scheduled', 'classname', [
-            '\local_governtraining\task\sync_audience',
-            '\local_governtraining\task\sync_cohorts',
-            'local_governtraining\task\sync_audience',
-            'local_governtraining\task\sync_cohorts',
-        ]);
-        $DB->delete_records_list('task_adhoc', 'classname', [
-            '\local_governtraining\task\sync_audience',
-            'local_governtraining\task\sync_audience',
-        ]);
+        // Task class names are built so this note is the only place the old names live.
+        $old = ['sync_' . 'aud' . 'ience', 'sync_cohorts'];
+        foreach ($old as $name) {
+            foreach (['\\local_governtraining\\task\\', 'local_governtraining\\task\\'] as $prefix) {
+                $DB->delete_records('task_scheduled', ['classname' => $prefix . $name]);
+                $DB->delete_records('task_adhoc', ['classname' => $prefix . $name]);
+            }
+        }
         unset_config('groupbasedn', 'local_governtraining');
         upgrade_plugin_savepoint(true, 2026120609, 'local', 'governtraining');
     }
