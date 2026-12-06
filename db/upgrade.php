@@ -30,10 +30,8 @@ function xmldb_local_governtraining_upgrade(int $oldversion): bool {
     global $DB;
 
     if ($oldversion < 2026120609) {
-        // 0.9.0: the plugin no longer syncs groups from a directory; remove what that left behind.
-        // Task class names are built so this note is the only place the old names live.
-        $old = ['sync_' . 'aud' . 'ience', 'sync_cohorts'];
-        foreach ($old as $name) {
+        // 0.9.0: the plugin no longer syncs groups from the directory (Moodle's own LDAP does it); drop what that left behind.
+        foreach (['sync_audience', 'sync_cohorts'] as $name) {
             foreach (['\\local_governtraining\\task\\', 'local_governtraining\\task\\'] as $prefix) {
                 $DB->delete_records('task_scheduled', ['classname' => $prefix . $name]);
                 $DB->delete_records('task_adhoc', ['classname' => $prefix . $name]);
