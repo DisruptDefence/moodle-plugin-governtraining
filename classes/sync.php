@@ -101,7 +101,7 @@ class sync {
         try {
             $directory = new directory();
         } catch (directory_unreadable $e) {
-            debugging('local_governtraining: memberships unchanged at sign-in: ' . $e->getMessage(), DEBUG_NORMAL);
+            // Silently skip if LDAP is not configured (optional feature).
             return;
         }
         foreach ($cohorts as $cohort) {
@@ -109,7 +109,7 @@ class sync {
             try {
                 $inside = $directory->is_member($group, $user->username);
             } catch (directory_unreadable $e) {
-                debugging("local_governtraining: group '{$group}' unchanged at sign-in: " . $e->getMessage(), DEBUG_NORMAL);
+                // Silently skip groups that can't be read.
                 continue;
             }
             if ($inside === null) {

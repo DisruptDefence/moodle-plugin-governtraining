@@ -37,7 +37,7 @@ class observer {
             }
         } catch (\Throwable $e) {
             // A sign-in never fails because of this.
-            debugging('local_governtraining: audience sync at sign-in failed: ' . get_class($e), DEBUG_NORMAL);
+            // Silently skip if LDAP is not configured (optional feature).
         }
     }
 }

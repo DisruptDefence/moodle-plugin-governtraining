@@ -24,9 +24,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+// LDAP sync disabled - Moodle's native LDAP auth handles user/group sync
+// This plugin only imports training packages
 $observers = [
-    [
-        'eventname' => '\core\event\user_loggedin',
-        'callback' => '\local_governtraining\observer::user_loggedin',
-    ],
+    // [
+    //     'eventname' => '\core\event\user_loggedin',
+    //     'callback' => '\local_governtraining\observer::user_loggedin',
+    // ],
 ];
