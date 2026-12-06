@@ -32,10 +32,9 @@ use stdClass;
  * - pass mark = the package's, but never below the site minimum (default 80%);
  * - the course is complete when ALL its activities are complete; no certificate.
  *
- * One course per slug + audience + language (course id number govern:<slug>:<track>:<lang>). A v2
+ * One course per slug + track + language (course id number govern:<slug>:<track>:<lang>). A v2
  * training is known by its manifest course_key: govern:training:<slug>:<lang>; a v2 package without
- * one gets govern:<slug>:<track>:<lang>, or govern:<slug>:<lang> without an audience.
- * The package's "access_groups" decide who is enrolled ({@see audience}).
+ * one gets govern:<slug>:<track>:<lang>, or govern:<slug>:<lang> without a track.
  * Importing it again needs $replace: the activities are rebuilt and everyone's completion of
  * the course is reset, since the training changed.
  *
@@ -67,10 +66,6 @@ class importer {
             throw new moodle_exception('alreadyimported', 'local_governtraining',
                 new \moodle_url('/course/view.php', ['id' => $existing->id]), $existing->fullname);
         }
-
-        // Asked BEFORE anything is written: nothing after the commit waits for the directory.
-        $groups = array_key_exists('access_groups', $m) ? $m['access_groups'] : null;
-        audience::report($groups ?? [], $this->warnings);
 
         $transaction = $DB->start_delegated_transaction();
         if ($existing) {
@@ -110,14 +105,8 @@ class importer {
         $this->require_all_activities($course, $cms);
         $this->set_thumbnail($course, $p);
         $this->quiet_filters($course);
-        $cohorts = audience::apply($course, $groups, $this->warnings);
+        $this->close_open_enrolment($course);
         $transaction->allow_commit();
-        if ($cohorts) {
-            // The members come in the background: reading large groups here could time the publication out.
-            task\sync_audience::queue((int) $course->id, $cohorts);
-            $this->warnings[] = 'The members of the access groups are being enrolled in the background '
-                . '(it needs Moodle\'s cron, usually a minute or so).';
-        }
 
         rebuild_course_cache($course->id, true);
         $result = [
@@ -128,10 +117,24 @@ class importer {
             'activities' => count($cms),
             'warnings' => $this->warnings,
         ];
-        if ($groups !== null) {
-            $result['access_groups'] = array_values($groups);
-        }
         return (object) $result;
+    }
+
+    /**
+     * Turns off self and guest enrolment on the course: who gets in is the site's decision (for example
+     * Moodle's own cohort or LDAP enrolment), not the package's.
+     *
+     * @param \stdClass $course
+     */
+    private function close_open_enrolment(\stdClass $course): void {
+        global $CFG;
+        require_once($CFG->libdir . '/enrollib.php');
+        foreach (enrol_get_instances($course->id, false) as $instance) {
+            if (in_array($instance->enrol, ['self', 'guest'], true) && $instance->status == ENROL_INSTANCE_ENABLED
+                    && ($plugin = enrol_get_plugin($instance->enrol))) {
+                $plugin->update_status($instance, ENROL_INSTANCE_DISABLED);
+            }
+        }
     }
 
     /**

@@ -1,27 +1,22 @@
 # local_governtraining — GOVERN² training importer
 
-Version 0.8.1. Moodle 5.2 or later (tested on 5.3.2).
+Version 0.9.0. Moodle 5.2 or later (tested on 5.3.2).
 
 Turns a GOVERN² **course package** (`govern-moodle-course.v1`, `.v2` or `.v3`, built by GOVERN²'s
 `training/moodle_course.py`) into a Moodle course whose compliance is tracked natively.
 
-## GOVERN² integration (0.8.0)
+## GOVERN² integration
 
 **Notification redirection:** When the setting **GOVERN² notifications URL** is set (Site Administration → Courses → 
 GOVERN² training → Settings), clicking the notification icon in Moodle's top bar redirects to GOVERN² notifications 
 instead of opening Moodle's notification popover. This keeps all notifications in one place across the suite. Leave 
 the setting empty to use Moodle's built-in notifications.
 
-**Directory profile display (0.8.1):** For LDAP-authenticated users, additional directory attributes are displayed 
-in a "Directory Information" section on user profile pages. This shows rank, unit, position, phone numbers and 
-employee number fetched directly from the directory, matching GOVERN's profile display. All Moodle-specific profile 
-sections (grades, course reports, forum posts, preferences) remain unchanged and fully functional.
-
 ## The baseline it applies
 
 | Rule | How |
 |---|---|
-| One course per training **audience** (user / admin / developer) and language | course id number `govern:<slug>:<audience>:<lang>` |
+| One course per training **track** (user / admin / developer) and language | course id number `govern:<slug>:<track>:<lang>` |
 | Lessons, then the assessment | section 1 "Lessons" (overview + one page per lesson), section 2 "Assessment" (the quiz) |
 | Every page must be viewed | page completion: view |
 | The quiz must be **passed** | quiz out of 100, pass mark = the package's, **never below 80%** (setting *Minimum pass mark*) |
@@ -57,28 +52,10 @@ A v2 or v3 package may carry `thumbnail.png`, `thumbnail.jpg`, `thumbnail.webp` 
 cards and course lists), replacing the one there; a package without it leaves the course's picture as it is. An SVG may hold
 no script, event handler, external link or entity.
 
-## Who is enrolled (0.5.0: access groups)
+## Enrolment
 
-`course.json` may carry `access_groups`, a list of directory group names (up to 20, 64 characters each).
-
-| Rule | How |
-|---|---|
-| One cohort per group | id number `govern:ldap:<group>`, owned by this plugin, hidden; made on first use |
-| The course enrols the cohorts | "Cohort sync" enrolment, role student (the method must be enabled on the site) |
-| Republish with other groups | only this plugin's cohort enrolments for groups no longer listed are removed; other cohorts and manual enrolments are never touched |
-| Empty list | nobody is enrolled by this plugin (its earlier enrolments are removed) |
-| No `access_groups` at all (older packages) | the cohort enrolments are left as they are |
-| Self and guest enrolment | disabled on every govern course at each import |
-| Membership | read from the directory of LDAP authentication (`auth_ldap`), READ ONLY: by an ad hoc task queued by the import (so publishing never waits for large groups), by the scheduled task (every 15 minutes) and at each sign-in |
-| Who a member is | only an entry that Moodle's sign-in would find for its user attribute (the same DN); same name elsewhere, nested groups and computers count for nothing |
-| Group not found | the publication says so. Its cohort is emptied only after two scheduled runs in a row miss it; sign-in and the read after an import leave it alone |
-| Groups | `groupOfNames` or AD `group` under the setting **Directory group base DN**, matched by `cn`; `member` DNs of people; no nested groups |
-| A read that fails | changes nothing, group by group. A successful read of an empty group empties the cohort |
-
-**Needed on the site:** LDAP authentication configured (host, bind account, user contexts, user attribute), the
-setting *Directory group base DN*, "Cohort sync" enrolment enabled with its *external unenrol action* set to **Disable course enrolment and remove roles** (a group the directory account stops seeing must not erase grades; the publication warns otherwise), and cron. People are enrolled once they have a
-Moodle account (their first sign-in, or the LDAP user sync task). Hiding the course's **name** from other people
-(category visibility, site front page, course search) is not done by this plugin.
+The plugin turns off self and guest enrolment on every course it imports. Who is enrolled is left to Moodle
+(its own cohort, manual or LDAP enrolment, configured on the site); the plugin does not read any directory.
 
 ## Format v3 (0.3.0: a training with media and resources)
 
@@ -110,7 +87,7 @@ and a `sections` list; each section has a `title`, its `pages` and a `quiz` (or 
 course.json
 pages/CC-NN-name.html       chapter CC, page NN (CC 00 = the "About this course" page)
 questions/CC.xml            Moodle XML of chapter CC, only for a chapter that has questions
-files/assets/<slug>/[<audience>/]<name>.(png|jpg|jpeg|webp)
+files/assets/<slug>/[<track>/]<name>.(png|jpg|jpeg|webp)
 ```
 
 | Rule | How |
@@ -119,12 +96,12 @@ files/assets/<slug>/[<audience>/]<name>.(png|jpg|jpeg|webp)
 | Pages, then the chapter's quiz | pages complete when viewed; a section with `quiz: null` has no quiz |
 | One quiz per chapter that has questions | out of 100, pass mark = the quiz's `pass_mark_percent` **never below the site minimum**; attempts, time limit and shuffles from the quiz object; completes when passed; its questions go in that quiz's own question bank |
 | Course complete = **all** pages viewed **and every** quiz passed | same course completion as v1 |
-| Course id number | `govern:` + the manifest's `course_key` (`training:<identity>:<lang>`; the identity is the app's key and 32 hex digits of the training's id; packages from before kit 0.243.0 used the title's slug); a package without `course_key` gets `govern:<slug>:<audience>:<lang>`, or `govern:<slug>:<lang>` when `track` is null |
+| Course id number | `govern:` + the manifest's `course_key` (`training:<identity>:<lang>`; the identity is the app's key and 32 hex digits of the training's id; packages from before kit 0.243.0 used the title's slug); a package without `course_key` gets `govern:<slug>:<track>:<lang>`, or `govern:<slug>:<lang>` when `track` is null |
 | Course short name | `<slug>-<lang>-<last 8 of the identity>` (older keys: `<slug>-<lang>`); numbered if another course has it |
 
 At least one section must have a quiz. Re-importing is refused unless *Replace* is ticked, as for v1 (the
 activities are rebuilt, completion is reset, surplus sections are removed). The import result's pass mark is the
-highest of the quizzes. A `course_key` must match `training:<identity>:<two-letter language>`, else the package is refused; with `access_groups` the identity must end in 32 hex digits. A v1 and a v2 package with the same slug and language therefore give two different courses. v1 packages are read exactly as before.
+highest of the quizzes. A `course_key` must match `training:<identity>:<two-letter language>`, else the package is refused. A v1 and a v2 package with the same slug and language therefore give two different courses. v1 packages are read exactly as before.
 
 ## Three ways in
 
@@ -139,8 +116,8 @@ highest of the quizzes. A `course_key` must match `training:<identity>:<two-lett
 
 `course.json` is read first and its `format` decides which entry names are accepted.
 v1: only `course.json`, `questions.xml`, `pages/NN-name.html` and
-`files/assets/<slug>/<audience>/<name>.(png|jpg|jpeg|webp)`.
+`files/assets/<slug>/<track>/<name>.(png|jpg|jpeg|webp)`.
 v2: only `course.json`, `pages/CC-NN-name.html`, `questions/CC.xml` and
-`files/assets/<slug>/[<audience>/]<name>.(png|jpg|jpeg|webp)`. Every page and quiz file the manifest names must be in the zip; images are checked by
+`files/assets/<slug>/[<track>/]<name>.(png|jpg|jpeg|webp)`. Every page and quiz file the manifest names must be in the zip; images are checked by
 content; ≤ 60 MB zipped, ≤ 100 MB unpacked, ≤ 300 files. Page HTML is shown through Moodle's
 normal HTML cleaning.

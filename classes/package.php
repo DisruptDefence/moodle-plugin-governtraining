@@ -22,11 +22,11 @@ use ZipArchive;
 /**
  * A GOVERN² course package (govern-moodle-course.v1, .v2 or .v3), read and checked.
  *
- * v1 (one audience): course.json, pages/NN-*.html (HTML fragments), questions.xml (Moodle XML),
- * files/assets/<slug>/<audience>/<name>.(png|jpg|jpeg|webp).
+ * v1 (one track): course.json, pages/NN-*.html (HTML fragments), questions.xml (Moodle XML),
+ * files/assets/<slug>/<track>/<name>.(png|jpg|jpeg|webp).
  *
  * v2 (a training of chapters): course.json, pages/CC-NN-*.html, questions/CC.xml (one Moodle XML per
- * chapter that has questions), files/assets/<slug>/[<audience>/]<name>.(png|jpg|jpeg|webp).
+ * chapter that has questions), files/assets/<slug>/[<track>/]<name>.(png|jpg|jpeg|webp).
  *
  * v3 (a training with media and resources): v2, plus media/<id>/<name> (an uploaded image, audio, video or
  * document, each listed in the manifest with its size and sha256), a "requires" list of Moodle components,
@@ -46,7 +46,7 @@ class package {
     const FORMAT_V2 = 'govern-moodle-course.v2';
     const FORMAT_V3 = 'govern-moodle-course.v3';
     const FORMATS = [self::FORMAT_V1, self::FORMAT_V2, self::FORMAT_V3];
-    /** The audiences a track can name. */
+    /** The tracks a package can name. */
     const TRACKS = ['user', 'admin', 'developer'];
     /** Upload and unpacked size limits (bytes), and entry count. */
     const MAX_ZIP = 60 * 1024 * 1024;
@@ -158,7 +158,6 @@ class package {
         if (!in_array($format, self::FORMATS, true)) {
             self::fail('This is not a ' . implode(' or ', self::FORMATS) . ' package (course.json "format").');
         }
-        self::check_audience($manifest);
         $v2 = $format !== self::FORMAT_V1;
         $v3 = $format === self::FORMAT_V3;
         $maxentries = $v3 ? self::MAX_ENTRIES_V3 : self::MAX_ENTRIES;
@@ -454,32 +453,6 @@ class package {
      */
     private static function fail(string $message): void {
         throw new moodle_exception('invalidpackage', 'local_governtraining', '', $message);
-    }
-
-    /**
-     * "access_groups", when a package has it: up to 20 directory group names of 1 to 64 printable characters.
-     *
-     * @param array $m
-     */
-    private static function check_audience(array $m): void {
-        if (!array_key_exists('access_groups', $m)) {
-            return;
-        }
-        $groups = $m['access_groups'];
-        $ok = is_array($groups) && array_is_list($groups) && count($groups) <= 20;
-        foreach ($ok ? $groups : [] as $g) {
-            $ok = $ok && is_string($g) && trim($g) !== '' && \core_text::strlen($g) <= 64
-                && !preg_match('/[\x00-\x1f\x7f]/', $g);
-        }
-        if (!$ok) {
-            self::fail('course.json "access_groups" must be a list of up to 20 group names of 1 to 64 characters.');
-        }
-        // An audience goes only on a course that cannot be shared with another training of the same title.
-        if (($m['format'] ?? null) === self::FORMAT_V1 || !is_string($m['course_key'] ?? null)
-                || !preg_match(self::IDENTIFIED_KEY, $m['course_key'])) {
-            self::fail('course.json with "access_groups" needs a "course_key" that names the training '
-                . '(training:<app>-<32 hex digits>:<language>). Export it again from an up to date app.');
-        }
     }
 
     /**
@@ -842,9 +815,9 @@ class package {
     }
 
     /**
-     * The course id number that identifies this training in Moodle. v1: one per slug, audience and
+     * The course id number that identifies this training in Moodle. v1: one per slug, track and
      * language; v2: "govern:" plus the manifest's course_key (training:<slug>:<lang>) when it has one,
-     * else slug, audience (when the training has one) and language.
+     * else slug, track (when the training has one) and language.
      *
      * @return string
      */
@@ -862,7 +835,7 @@ class package {
 
     /**
      * The Moodle course short name: v2 with a course_key = "<slug>-<lang>", followed by the last 8 digits of the
-     * identity when the key names one training; otherwise slug, audience (when there is one) and language
+     * identity when the key names one training; otherwise slug, track (when there is one) and language
      * joined with "-".
      *
      * @return string

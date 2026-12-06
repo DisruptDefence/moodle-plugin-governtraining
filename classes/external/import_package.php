@@ -91,8 +91,6 @@ class import_package extends external_api {
             'warnings' => new external_multiple_structure(new external_value(PARAM_TEXT, 'Note')),
             'player' => new external_value(PARAM_ALPHANUM, 'The training player delivered by this plugin: the sha256 of '
                 . 'player/gtplayer.js, empty when the player folder is missing'),
-            'access_groups' => new external_multiple_structure(new external_value(PARAM_TEXT, 'Group name'),
-                'The access groups applied; absent when the package names none', VALUE_OPTIONAL),
         ]);
     }
 }

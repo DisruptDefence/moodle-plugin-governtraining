@@ -30,8 +30,6 @@ $string['categoryname_desc'] = 'Name of the category imported trainings go in (c
 $string['governtraining:import'] = 'Import GOVERN² trainings';
 $string['governurl'] = 'GOVERN² notifications URL';
 $string['governurl_desc'] = 'The URL of your GOVERN² instance (e.g., https://govern.example.com). When set, clicking the notification icon in Moodle will open GOVERN² notifications instead. Leave empty to use Moodle\'s built-in notifications.';
-$string['groupbasedn'] = 'Directory group base DN';
-$string['groupbasedn_desc'] = 'Where the groups a training names are looked up (subtree), for example ou=Groups,dc=example,dc=org. Read over the connection of LDAP authentication. Empty: access groups are not filled.';
 $string['imported'] = 'Training imported: {$a}';
 $string['importpage'] = 'Import a training package';
 $string['importpage_help'] = 'Upload a course package built in GOVERN² (Training → Build → Moodle course). Each page must be viewed and the quiz passed; the course is complete when all of them are.';
@@ -45,13 +43,3 @@ $string['pluginname'] = 'GOVERN² training';
 $string['privacy:metadata'] = 'The GOVERN² training importer stores no personal data; courses it creates use Moodle\'s own completion tracking.';
 $string['replace'] = 'Replace if already imported (resets completion)';
 $string['settings'] = 'Settings';
-$string['tasksync'] = 'Copy govern course audiences from the directory';
-
-// Profile page - LDAP attributes
-$string['directoryinfo'] = 'Directory Information';
-$string['rank'] = 'Rank';
-$string['unit'] = 'Unit';
-$string['jobtitle'] = 'Position';
-$string['phone'] = 'Phone';
-$string['mobile'] = 'Mobile';
-$string['employeenumber'] = 'Employee Number';

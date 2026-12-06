@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_governtraining';
-$plugin->version   = 2026120608;
-$plugin->release   = '0.8.1';
+$plugin->version   = 2026120609;
+$plugin->release   = '0.9.0';
 $plugin->requires  = 2026100200;     // Moodle 5.3.
 $plugin->maturity  = MATURITY_ALPHA;

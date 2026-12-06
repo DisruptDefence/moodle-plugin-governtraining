@@ -30,8 +30,6 @@ $string['categoryname_desc'] = 'Nom de la catégorie où vont les formations imp
 $string['governtraining:import'] = 'Importer des formations GOVERN²';
 $string['governurl'] = 'URL des notifications GOVERN²';
 $string['governurl_desc'] = 'L\'URL de votre instance GOVERN² (par exemple, https://govern.example.com). Si définie, cliquer sur l\'icône de notification dans Moodle ouvrira les notifications GOVERN² à la place. Laissez vide pour utiliser les notifications intégrées de Moodle.';
-$string['groupbasedn'] = 'DN de base des groupes de l\'annuaire';
-$string['groupbasedn_desc'] = 'Où sont cherchés (sous-arbre) les groupes nommés par une formation, par exemple ou=Groups,dc=example,dc=org. Lus par la connexion de l\'authentification LDAP. Vide : les groupes d\'accès ne sont pas remplis.';
 $string['imported'] = 'Formation importée : {$a}';
 $string['importpage'] = 'Importer un paquet de formation';
 $string['importpage_help'] = 'Téléversez un paquet de cours produit dans GOVERN² (Formation → Construire → Cours Moodle). Chaque page doit être consultée et le questionnaire réussi; le cours est achevé lorsque tout l\'est.';
@@ -45,13 +43,3 @@ $string['pluginname'] = 'Formation GOVERN²';
 $string['privacy:metadata'] = 'L\'importateur de formations GOVERN² ne conserve aucune donnée personnelle; les cours qu\'il crée utilisent le suivi d\'achèvement de Moodle.';
 $string['replace'] = 'Remplacer si déjà importée (remet l\'achèvement à zéro)';
 $string['settings'] = 'Paramètres';
-$string['tasksync'] = 'Copier de l\'annuaire les publics des cours govern';
-
-// Profile page - LDAP attributes
-$string['directoryinfo'] = 'Informations de l\'annuaire';
-$string['rank'] = 'Grade';
-$string['unit'] = 'Unité';
-$string['jobtitle'] = 'Poste';
-$string['phone'] = 'Téléphone';
-$string['mobile'] = 'Mobile';
-$string['employeenumber'] = 'Matricule';

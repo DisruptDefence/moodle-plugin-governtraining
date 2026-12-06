@@ -43,10 +43,6 @@ if ($hassiteconfig) {
         new lang_string('minpassmark', 'local_governtraining'),
         new lang_string('minpassmark_desc', 'local_governtraining'),
         80, PARAM_INT));
-    $settings->add(new admin_setting_configtext('local_governtraining/groupbasedn',
-        new lang_string('groupbasedn', 'local_governtraining'),
-        new lang_string('groupbasedn_desc', 'local_governtraining'),
-        '', PARAM_RAW_TRIMMED));
     $settings->add(new admin_setting_configtext('local_governtraining/governurl',
         new lang_string('governurl', 'local_governtraining'),
         new lang_string('governurl_desc', 'local_governtraining'),
